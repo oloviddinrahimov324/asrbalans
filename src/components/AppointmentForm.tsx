@@ -1,13 +1,15 @@
 
 import React, { useState } from 'react';
 import { useLanguage } from './LanguageContext';
-import { motion } from 'motion/react';
-import { toast } from 'sonner@2.0.3';
+import { motion } from 'framer-motion';
+import { toast } from "sonner";
 import { Send, Phone, User, MessageCircle } from 'lucide-react';
 
 export const AppointmentForm = () => {
   const { t } = useLanguage();
+
   const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -15,7 +17,9 @@ export const AppointmentForm = () => {
     comment: ''
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
@@ -24,64 +28,53 @@ export const AppointmentForm = () => {
     e.preventDefault();
     setLoading(true);
 
-    // 1. TOKEN VA CHAT_ID NI TO'G'RI KIRITGANINGIZGA ISHONCH HOSIL QILING
-    // Diqqat: Tokenni kiritayotganda 'bot' so'zini qo'shmang, faqat BotFather bergan raqamli tokenni qo'ying.
-    const BOT_TOKEN = 'YOUR_BOT_TOKEN_HERE'; 
-    const CHAT_ID = 'YOUR_CHAT_ID_HERE';
+    const BOT_TOKEN = "8226658786:AAFIxBOp9tFjr8SXYuTV67BvraXsyeAMpvc"; 
+    const CHAT_ID = "8560518861";
 
     const message = `
-<b>🔔 YANGI MUROJAAT</b>
---------------------------
-<b>👤 Ism:</b> ${formData.name}
-<b>📞 Telefon:</b> ${formData.phone}
-<b>🏥 Xizmat:</b> ${(t.services.items as any)[formData.service]}
-<b>💬 Izoh:</b> ${formData.comment || 'Yo\'q'}
-    `;
+🔔 YANGI MUROJAAT
+👤 Ism: ${formData.name}
+📞 Telefon: ${formData.phone}
+🏥 Xizmat: ${(t.services.items as any)[formData.service]}
+💬 Izoh: ${formData.comment || "Yo'q"}
+`;
 
     try {
-      // Token kiritilganligini tekshirish
-      if (!BOT_TOKEN || BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE') {
-        throw new Error("Iltimos, AppointmentForm.tsx faylida Telegram Bot Tokeningizni kiriting!");
-      }
-
       const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-      
+
       const response = await fetch(url, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           chat_id: CHAT_ID,
-          text: message,
-          parse_mode: 'HTML'
+          text: message
         })
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        // Agar Telegram 404 bersa, demak BOT_TOKEN noto'g'ri
-        if (data.error_code === 404) {
-          throw new Error("Telegram Bot topilmadi (404). Tokeningizni tekshiring!");
-        }
-        throw new Error(data.description || "Telegram'ga yuborishda xatolik");
+        throw new Error(data.description || "Telegram xatolik");
       }
 
-      toast.success(t.appointment.success, {
-        style: { background: '#006064', color: '#fff', borderRadius: '20px' }
+      toast.success(t.appointment.success);
+
+      setFormData({
+        name: "",
+        phone: "",
+        service: "psychiatrist",
+        comment: ""
       });
-      
-      setFormData({ name: '', phone: '', service: 'psychiatrist', comment: '' });
-      (e.target as HTMLFormElement).reset();
 
     } catch (error: any) {
-      console.error('Xatolik tafsiloti:', error);
       toast.error(error.message);
     } finally {
       setLoading(false);
     }
   };
+
 
   return (
     <section id="appointment" className="py-24 relative overflow-hidden">
@@ -122,7 +115,7 @@ export const AppointmentForm = () => {
 
             <div className="mt-12 p-6 bg-white/10 backdrop-blur-md rounded-3xl border border-white/20">
               <p className="text-sm font-bold">
-                "Asr Balans — sog'lom kelajak poydevori."
+                "21-Asr balans clinic — Qalb va aql balansi"
               </p>
             </div>
           </div>
